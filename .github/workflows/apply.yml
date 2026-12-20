@@ -1,0 +1,28 @@
+name: "Apply GitHub configuration"
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  apply:
+    name: "Apply GitHub configuration"
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: "Checkout"
+        uses: actions/checkout@v4
+
+      - name: "Install GitHub CLI"
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y gh jq
+
+      - name: "Apply Rulesets"
+        env:
+          GH_TOKEN: ${{ secrets.GH_CONFIG_TOKEN }}
+        run: |
+          ./scripts/validate.sh
+          ./scripts/apply-rulesets.sh
