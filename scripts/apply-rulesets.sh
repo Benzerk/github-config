@@ -34,10 +34,9 @@ while IFS= read -r target; do
         echo "  Ruleset: $RULESET_NAME"
         # Find existing Ruleset ID
         RULESET_ID="$(
-            gh api "repos/$REPOSITORY/rulesets" --paginate |
+            gh api "repos/$REPOSITORY/rulesets" |
             jq -r --arg name "$RULESET_NAME" \
-                '.[] | select(.name == $name) | .id' |
-            head -n 1
+                '[.[] | select(.name == $name) | .id] | first // empty'
         )"
         if [[ -n "$RULESET_ID" ]]; then
             echo "  Updating existing Ruleset ($RULESET_ID)"
