@@ -1,0 +1,22 @@
+{
+  "targets": [
+    {
+      "repository": "benzerk/dotfiles",
+      "rulesets": [
+        "config/rulesets/branches/main.json"
+      ]
+    },
+    {
+      "repository": "benzerk/repository-template",
+      "rulesets": [
+        "config/rulesets/branches/main.json"
+      ]
+    },
+    {
+      "repository": "benzerk/github-config",
+      "rulesets": [
+        "config/rulesets/branches/main.json"
+      ]
+    }
+  ]
+}
