@@ -18,12 +18,12 @@ fi
 
 echo "Applying GitHub Rulesets..."
 
-jq -c '.targets[]' "$TARGETS_FILE" |
+TARGETS="$(jq -c '.targets[]' "$TARGETS_FILE")"
 while IFS= read -r target; do
     REPOSITORY="$(jq -r '.repository' <<< "$target")"
     echo ""
     echo "Repository: $REPOSITORY"
-    jq -r '.rulesets[]' <<< "$target" |
+    RULESET_FILES="$(jq -r '.rulesets[]' <<< "$target")"
     while IFS= read -r ruleset_file; do
         RULESET_PATH="$ROOT_DIR/$ruleset_file"
         if [[ ! -f "$RULESET_PATH" ]]; then
@@ -32,11 +32,11 @@ while IFS= read -r target; do
         fi
         RULESET_NAME="$(jq -r '.name' "$RULESET_PATH")"
         echo "  Ruleset: $RULESET_NAME"
-        # Find existing Ruleset ID
+        # Find existing Ruleset ID (--paginate: the API returns 30 items per page by default)
         RULESET_ID="$(
-            gh api "repos/$REPOSITORY/rulesets" |
-            jq -r --arg name "$RULESET_NAME" \
-                '[.[] | select(.name == $name) | .id] | first // empty'
+            gh api --paginate "repos/$REPOSITORY/rulesets" |
+            jq -rs --arg name "$RULESET_NAME" \
+                '[.[][] | select(.name == $name) | .id] | first // empty'
         )"
         if [[ -n "$RULESET_ID" ]]; then
             echo "  Updating existing Ruleset ($RULESET_ID)"
@@ -54,8 +54,8 @@ while IFS= read -r target; do
                 >/dev/null
         fi
         echo "  Done."
-    done
-done
+    done <<< "$RULESET_FILES"
+done <<< "$TARGETS"
 
 echo ""
 echo "Rulesets successfully applied."

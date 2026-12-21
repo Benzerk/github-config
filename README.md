@@ -58,4 +58,4 @@ for automated operations.
 
 ## License
 
-See LICENSE.
+This repository uses the MIT License. See [LICENSE](LICENSE).
